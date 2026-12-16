@@ -17,23 +17,21 @@ def param_inputs(task: str, algo: str, prefix: str) -> dict:
     """Widget parameter dasar tiap algoritma."""
     k = lambda n: f"{prefix}_{n}"
     p = {}
-    if algo == "Logistic Regression":
-        p["C"] = st.number_input("C (kebalikan kekuatan regularisasi)", 0.001, 1000.0, 1.0, 0.1, format="%.3f", key=k("C"))
-        p["max_iter"] = st.slider("Maksimum iterasi", 100, 3000, 500, 100, key=k("iter"))
-    elif algo == "Ridge Regression":
-        p["alpha"] = st.number_input("Alpha (kekuatan regularisasi)", 0.001, 1000.0, 1.0, 0.1, format="%.3f", key=k("alpha"))
-    elif algo == "K-Nearest Neighbors":
-        p["k"] = st.slider("Jumlah tetangga (k)", 1, 50, 5, key=k("k"))
-        p["weights"] = st.selectbox("Pembobotan", ["uniform", "distance"], key=k("w"))
-    elif algo == "Decision Tree":
+    if algo in ("SVM", "SVR"):
+        p["C"] = st.number_input("C (penalti kesalahan)", 0.001, 1000.0, 1.0, 0.1, format="%.3f", key=k("C"))
+        p["kernel"] = st.selectbox("Kernel", ["rbf", "linear", "poly", "sigmoid"], key=k("kernel"))
+        if algo == "SVR":
+            p["epsilon"] = st.number_input("Epsilon (toleransi error)", 0.0, 10.0, 0.1, 0.05, format="%.2f", key=k("eps"))
+    elif algo in ("Decision Tree", "Regression Tree"):
         p["max_depth"] = st.slider("Kedalaman maksimum (0 = tanpa batas)", 0, 30, 5, key=k("depth"))
         p["min_samples_split"] = st.slider("Minimum sampel untuk split", 2, 20, 2, key=k("mss"))
     elif algo == "Random Forest":
         p["n_estimators"] = st.slider("Jumlah pohon", 10, 300, 100, 10, key=k("n"))
         p["max_depth"] = st.slider("Kedalaman maksimum (0 = tanpa batas)", 0, 30, 10, key=k("depth"))
         p["min_samples_split"] = st.slider("Minimum sampel untuk split", 2, 20, 2, key=k("mss"))
-    else:
-        st.info("Linear Regression tidak memiliki parameter dasar yang perlu diatur.")
+    elif algo == "AdaBoost":
+        p["n_estimators"] = st.slider("Jumlah estimator", 10, 300, 50, 10, key=k("n"))
+        p["learning_rate"] = st.number_input("Learning rate", 0.01, 2.0, 1.0, 0.01, format="%.2f", key=k("lr"))
     return p
 
 
@@ -58,7 +56,7 @@ def render_result(res: dict):
             fig = px.imshow(
                 res["cm"], x=res["classes"], y=res["classes"], text_auto=True, aspect="auto",
                 labels=dict(x="Prediksi", y="Aktual", color="Jumlah"),
-                color_continuous_scale="Blues", title="Confusion Matrix",
+                color_continuous_scale="YlOrBr", title="Confusion Matrix",
             )
             st.plotly_chart(fig, use_container_width=True)
         else:

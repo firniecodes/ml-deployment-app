@@ -1,24 +1,26 @@
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.ensemble import (
+    AdaBoostClassifier, AdaBoostRegressor,
+    RandomForestClassifier, RandomForestRegressor,
+)
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
 from sklearn.metrics import (
     accuracy_score, classification_report, confusion_matrix, f1_score,
     mean_absolute_error, mean_squared_error, precision_score, r2_score,
     recall_score, roc_auc_score,
 )
 from sklearn.model_selection import train_test_split
-from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.svm import SVC, SVR
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 TASKS = {"Klasifikasi": "classification", "Regresi": "regression"}
 ALGORITHMS = {
-    "classification": ["Logistic Regression", "K-Nearest Neighbors", "Decision Tree", "Random Forest"],
-    "regression": ["Linear Regression", "Ridge Regression", "K-Nearest Neighbors", "Decision Tree", "Random Forest"],
+    "classification": ["SVM", "Decision Tree", "Random Forest", "AdaBoost"],
+    "regression": ["SVR", "Regression Tree", "Random Forest", "AdaBoost"],
 }
 
 
@@ -64,14 +66,12 @@ def detect_task(series: pd.Series) -> str:
     return "classification" if (s.nunique() <= 10 and is_integer) else "regression"
 
 
-def build_model(task: str, algo: str, p: dict, seed: int, n_train: int):
+def build_model(task: str, algo: str, p: dict, seed: int):
     """Buat objek model sesuai algoritma dan parameter."""
     depth = p.get("max_depth") or None  # 0 berarti tanpa batas
     if task == "classification":
-        if algo == "Logistic Regression":
-            return LogisticRegression(C=p["C"], max_iter=p["max_iter"])
-        if algo == "K-Nearest Neighbors":
-            return KNeighborsClassifier(n_neighbors=max(1, min(p["k"], n_train)), weights=p["weights"])
+        if algo == "SVM":
+            return SVC(C=p["C"], kernel=p["kernel"], random_state=seed)
         if algo == "Decision Tree":
             return DecisionTreeClassifier(max_depth=depth, min_samples_split=p["min_samples_split"], random_state=seed)
         if algo == "Random Forest":
@@ -79,19 +79,23 @@ def build_model(task: str, algo: str, p: dict, seed: int, n_train: int):
                 n_estimators=p["n_estimators"], max_depth=depth,
                 min_samples_split=p["min_samples_split"], random_state=seed, n_jobs=1,
             )
+        if algo == "AdaBoost":
+            return AdaBoostClassifier(
+                n_estimators=p["n_estimators"], learning_rate=p["learning_rate"], random_state=seed,
+            )
     else:
-        if algo == "Linear Regression":
-            return LinearRegression()
-        if algo == "Ridge Regression":
-            return Ridge(alpha=p["alpha"])
-        if algo == "K-Nearest Neighbors":
-            return KNeighborsRegressor(n_neighbors=max(1, min(p["k"], n_train)), weights=p["weights"])
-        if algo == "Decision Tree":
+        if algo == "SVR":
+            return SVR(C=p["C"], kernel=p["kernel"], epsilon=p["epsilon"])
+        if algo == "Regression Tree":
             return DecisionTreeRegressor(max_depth=depth, min_samples_split=p["min_samples_split"], random_state=seed)
         if algo == "Random Forest":
             return RandomForestRegressor(
                 n_estimators=p["n_estimators"], max_depth=depth,
                 min_samples_split=p["min_samples_split"], random_state=seed, n_jobs=1,
+            )
+        if algo == "AdaBoost":
+            return AdaBoostRegressor(
+                n_estimators=p["n_estimators"], learning_rate=p["learning_rate"], random_state=seed,
             )
     raise ValueError(f"Algoritma tidak dikenal: {algo}")
 
@@ -143,7 +147,7 @@ def train_and_evaluate(df, target, features, task, algo, params, test_size, seed
     except ValueError:
         X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=test_size, random_state=seed)
 
-    model = build_model(task, algo, params, seed, len(X_tr))
+    model = build_model(task, algo, params, seed)
     pipe = Pipeline([("prep", make_preprocessor(num_cols, cat_cols)), ("model", model)])
     pipe.fit(X_tr, y_tr)
     y_pred = pipe.predict(X_te)
@@ -168,6 +172,7 @@ def train_and_evaluate(df, target, features, task, algo, params, test_size, seed
         }
         if len(classes) == 2:
             try:
+                # SVM tanpa probability=True tidak punya predict_proba, jadi ROC-AUC dilewati
                 metrics["ROC-AUC"] = roc_auc_score(y_te, pipe.predict_proba(X_te)[:, 1])
             except Exception:
                 pass
