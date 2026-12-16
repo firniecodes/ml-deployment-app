@@ -13,7 +13,7 @@ from sklearn.metrics import (
 from sklearn.preprocessing import StandardScaler
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
-from utils.supervised_eval import buat_grafik, hitung_metrik, tabel_prediksi  # noqa: E402
+from utils.supervised_eval import ambil_hasil_supervised, buat_grafik, hitung_metrik, tabel_prediksi  # noqa: E402
 
 st.title("Results")
 
@@ -112,7 +112,7 @@ def tampil_clustering(hasil):
 tab1, tab2 = st.tabs(["Supervised Learning", "Unsupervised Learning"])
 
 with tab1:
-    hasil = st.session_state.get("pred_result")
+    hasil = ambil_hasil_supervised(st.session_state.get("sup_result"))
     if hasil is None:
         st.info("Belum ada hasil. Jalankan model dulu di halaman Supervised.")
     else:
@@ -122,7 +122,12 @@ with tab1:
             st.error(f"Gagal menampilkan hasil supervised: {e!r}")
 
 with tab2:
-    hasil = st.session_state.get("cluster_result")
+    uns = st.session_state.get("uns_result")
+    hasil = None if uns is None else {
+        "model_name": uns["algo"],
+        "data": uns["df_out"][uns["features"]],
+        "labels": uns["labels"],
+    }
     if hasil is None:
         st.info("Belum ada hasil. Jalankan clustering dulu di halaman Unsupervised.")
     else:
@@ -130,3 +135,8 @@ with tab2:
             tampil_clustering(hasil)
         except Exception as e:
             st.error(f"Gagal menampilkan hasil clustering: {e!r}")
+            
+
+
+
+
