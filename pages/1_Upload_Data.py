@@ -9,14 +9,14 @@ st.set_page_config(page_title="Upload Data · ML App Kelompok", layout="wide")
 CSS = """
 <style>
 
-/* ---------- dasar ---------- */
+/*dasar*/
 .stApp { background-color: #FFFFFF; color: #1A1A1A; }
 .block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1200px; }
 h1, h2, h3 { color: #1A1A1A !important; font-weight: 800 !important; }
 p, label { color: #333333; }
 hr { border-color: #EBEBEB !important; }
 
-/* ---------- sidebar gelap ---------- */
+/*sidebar gelap*/
 [data-testid="stSidebar"] { background-color: #171717; }
 [data-testid="stSidebar"] * { color: #FFFFFF; }
 [data-testid="stSidebarNavLink"] { border-radius: 10px; padding: .55rem .8rem; }
@@ -24,7 +24,7 @@ hr { border-color: #EBEBEB !important; }
 [data-testid="stSidebarNavLink"][aria-current="page"] { background-color: #262626; }
 [data-testid="stSidebarNavLink"][aria-current="page"] * { color: #F5A623 !important; font-weight: 700; }
 
-/* ---------- kartu judul gelap ---------- */
+/*kartu judul gelap*/
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"]:first-child .hero-mark) {
     background-color: #1E1E1E;
     border-top: 3px solid #F5A623;
@@ -36,12 +36,12 @@ hr { border-color: #EBEBEB !important; }
 .hero-mark { display: none; }
 .kicker { color: #F5A623; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; margin-bottom: .2rem; }
 
-/* ---------- kotak pesan (cokelat tua) ---------- */
+/*kotak pesan (cokelat tua)*/
 .callout { background-color: #3B2A08; color: #FFFFFF; border-radius: 12px; padding: 1rem 1.3rem; margin: .5rem 0 1rem; line-height: 1.55; }
 .callout b, .callout strong { color: #F5A623; }
 .callout .mark { color: #F5A623; font-weight: 800; margin-right: .4rem; }
 
-/* ---------- tombol & link ---------- */
+/*tombol & link*/
 .stButton > button {
     background-color: #F5A623; color: #1A1A1A; border: none; border-radius: 8px;
     font-weight: 700; padding: .55rem 1.3rem; transition: 0.2s;
@@ -52,18 +52,18 @@ a[data-testid="stPageLink-NavLink"]:hover { background-color: #E39A1C; }
 a[data-testid="stPageLink-NavLink"] p { color: #1A1A1A !important; font-weight: 700; }
 [data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] { background: transparent; }
 
-/* ---------- input ---------- */
+/*  input  */
 .stRadio > div { background-color: #F6F6F6; padding: 12px 16px; border-radius: 12px; }
 [data-testid="stFileUploader"] { background-color: #FFF8EC; border: 1.5px dashed #F5A623; border-radius: 14px; padding: 15px; }
 .stSelectbox > div > div { border-radius: 10px; }
 [data-baseweb="slider"] div[role="slider"] { background-color: #F5A623 !important; }
 
-/* ---------- kartu angka ---------- */
+/*  kartu angka  */
 [data-testid="stMetric"] { background-color: #FFFFFF; border: 1px solid #EAEAEA; border-top: 4px solid #F5A623; padding: 16px 18px; border-radius: 12px; }
 [data-testid="stMetricLabel"] p { color: #6B6B6B; font-weight: 600; }
 [data-testid="stMetricValue"] { color: #1A1A1A; font-weight: 800; }
 
-/* ---------- tabel, expander ---------- */
+/*  tabel, expander  */
 [data-testid="stDataFrame"] { border: 1px solid #EAEAEA; border-radius: 12px; overflow: hidden; }
 [data-testid="stExpander"] { border: 1px solid #EAEAEA; border-radius: 12px; }
 [data-testid="stAlert"] { border-radius: 12px; }

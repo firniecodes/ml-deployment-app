@@ -1,11 +1,7 @@
-
 import streamlit as st
 import textwrap
 
-# ==========================================
 # GLOBAL HOME STYLE
-# ==========================================
-
 st.markdown("""
 <style>
 
@@ -268,11 +264,7 @@ a[data-testid="stPageLink-NavLink"]:hover {
 </style>
 """, unsafe_allow_html=True)
 
-
-# ==========================================
 # HERO SECTION
-# ==========================================
-
 st.markdown("""
 <div class="hero-section">
 <div class="hero-label">MACHINE LEARNING WEB APPLICATION</div>
@@ -286,11 +278,7 @@ Platform Analisis Data Berbasis Machine Learning Tanpa Coding
 </div>
 """, unsafe_allow_html=True)
 
-
-# ==========================================
 # FITUR APLIKASI
-# ==========================================
-
 st.subheader("Apa yang Bisa Dilakukan?")
 
 col1, col2 = st.columns(2)
@@ -343,10 +331,7 @@ with col2:
     """, unsafe_allow_html=True)
 
 
-# ==========================================
 # ALUR PENGGUNAAN
-# ==========================================
-
 st.write("")
 st.subheader("Alur Penggunaan Aplikasi")
 
@@ -393,11 +378,7 @@ with col4:
         <div class="workflow-description">Evaluasi hasil analisis.</div>
         """, unsafe_allow_html=True)
 
-
-# ==========================================
 # FOOTER
-# ==========================================
-
 st.write("")
 
 st.markdown("""
