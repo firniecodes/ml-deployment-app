@@ -1,4 +1,3 @@
-
 import streamlit as st
 
 st.set_page_config(
@@ -127,4 +126,3 @@ menu = st.navigation([
 ])
 
 menu.run()
-
