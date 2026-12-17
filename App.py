@@ -15,6 +15,18 @@ st.markdown("""
     flex-direction: column;
 }
 
+/* Ikon tutup sidebar (<<) */
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarCollapseButton"] span,
+[data-testid="stSidebarCollapseButton"] svg {
+    color: #D1D5DB !important;
+    fill: #D1D5DB !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button:hover {
+    background-color: #292929 !important;
+}
+
 /* Menu ditaruh di bawah nama app */
 [data-testid="stSidebarNav"] {
     order: 2;
