@@ -65,10 +65,13 @@ streamlit run App.py
 ## Tim Pengembang
 Proyek ini dikembangkan oleh Kelompok G sebagai bagian dari mata kuliah Machine Learning.
 
-| No. | Nama | NIM |
-|---|---|---|
-| 1 | Rizki Desta Maharani | 24031030027 |
-| 2 | Firnie Nazwa Salsabila | 24031030036 |
-| 3 | Riyadh Firdaus | 24031030043 |
-| 4 | Hasna Dwi Khairunnisa | 24031030048 |
-| 5 | Azarine Dzakia Isra | 24031030050 |
+| No. | Nama | NIM | Pembagian Tugas |
+|---|---|---|---|
+| 1 | Rizki Desta Maharani | 24031030027 | 
+Supervised Learning page, model training & prediction|
+| 2 | Firnie Nazwa Salsabila | 24031030036 | 
+Home page, sidebar navigation, requirements.txt (package management), About Us page |
+| 3 | Riyadh Firdaus | 24031030043 | 
+Supervised model evaluation, evaluation visualization, Results page |
+| 4 | Hasna Dwi Khairunnisa | 24031030048 | Unsupervised Learning page, clustering algorithms & evaluation |
+| 5 | Azarine Dzakia Isra | 24031030050 | Upload Data page, dataset preview & information, data preprocessing |
