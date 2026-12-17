@@ -5,12 +5,7 @@ import streamlit as st
 
 st.set_page_config(page_title="Upload Data · ML App Kelompok", layout="wide")
 
-
-# =========================================================
-# PENGATURAN TAMPILAN (warna mengikuti halaman Supervised)
-# hitam #171717 | amber #F5A623 | cokelat tua #3B2A08 | putih
-# =========================================================
-
+#pengaturan tampilan
 CSS = """
 <style>
 
@@ -29,7 +24,7 @@ hr { border-color: #EBEBEB !important; }
 [data-testid="stSidebarNavLink"][aria-current="page"] { background-color: #262626; }
 [data-testid="stSidebarNavLink"][aria-current="page"] * { color: #F5A623 !important; font-weight: 700; }
 
-/* ---------- kartu judul gelap (membungkus judul + stiker) ---------- */
+/* ---------- kartu judul gelap ---------- */
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"]:first-child .hero-mark) {
     background-color: #1E1E1E;
     border-top: 3px solid #F5A623;
@@ -73,28 +68,14 @@ a[data-testid="stPageLink-NavLink"] p { color: #1A1A1A !important; font-weight: 
 [data-testid="stExpander"] { border: 1px solid #EAEAEA; border-radius: 12px; }
 [data-testid="stAlert"] { border-radius: 12px; }
 
-/* tombol "perbesar gambar" pada stiker disembunyikan */
-[data-testid="stImage"] button { display: none; }
-
 </style>
 """
 
 st.markdown(CSS, unsafe_allow_html=True)
 
 
-# =========================================================
-# FOLDER STIKER (assets/stickers) DAN DATASET CONTOH
-# =========================================================
-
-STICKER_DIR = Path(__file__).resolve().parent.parent / "assets" / "stickers"
+#folder dataset contoh
 SAMPLE_DIR = Path(__file__).resolve().parent.parent / "sample_data"
-
-
-def sticker(name: str, width: int):
-    """Tampilkan stiker. Kalau filenya tidak ada, dilewati (aplikasi tidak error)."""
-    path = STICKER_DIR / name
-    if path.exists():
-        st.image(str(path), width=width)
 
 
 def callout(text: str):
@@ -102,10 +83,7 @@ def callout(text: str):
     st.markdown(f'<div class="callout"><span class="mark">&rsaquo;</span>{text}</div>', unsafe_allow_html=True)
 
 
-# =========================================================
-# BATASAN TUGAS
-# =========================================================
-
+#batasan tugas
 MAX_FILE_MB = 5
 MAX_ROWS = 5000
 MAX_COLS = 30
@@ -118,10 +96,7 @@ SAMPLES = {
 }
 
 
-# =========================================================
-# FUNGSI BANTU
-# =========================================================
-
+#fungsi bantu
 def load_csv(file) -> pd.DataFrame:
     """Baca CSV lalu cek batasan ukuran."""
 
@@ -177,101 +152,66 @@ def save_dataset(df: pd.DataFrame, name: str):
     st.session_state["df_name"] = name
 
 
-# =========================================================
-# HEADER  (stiker: strawberry kiri, kucing kanan)
-# =========================================================
-
+#header
 with st.container():
 
     st.markdown('<span class="hero-mark"></span>', unsafe_allow_html=True)
 
-    header_left, header_title, header_right = st.columns([1.2, 5, 1.5])
-
-    with header_left:
-        sticker("strawberry.png", 115)
-
-    with header_title:
-        st.markdown('<div class="kicker">Langkah 1</div>', unsafe_allow_html=True)
-        st.title("Upload Data")
-        st.caption(
-            "Upload dan eksplorasi dataset sebelum melakukan analisis Machine Learning."
-        )
-
-    with header_right:
-        sticker("cat.png", 120)
+    st.markdown('<div class="kicker">Langkah 1</div>', unsafe_allow_html=True)
+    st.title("Upload Data")
+    st.caption(
+        "Upload dan eksplorasi dataset sebelum melakukan analisis Machine Learning."
+    )
 
 st.divider()
 
-star_col, flower_col, empty_col = st.columns([1, 1, 8])
 
-with star_col:
-    sticker("star.png", 55)
+#pilih dataset
+st.subheader("Pilih Dataset")
 
-with flower_col:
-    sticker("flower.png", 65)
+source = st.radio(
+    "Sumber data",
+    ["Upload file CSV", "Gunakan dataset contoh"],
+    horizontal=True
+)
 
+if source == "Upload file CSV":
 
-# =========================================================
-# PILIH SUMBER DATASET  (stiker: bunny + fish di kanan)
-# =========================================================
-
-st.subheader("Pilih Sumber Dataset")
-
-source_col, sticker_col = st.columns([5, 1.5])
-
-with source_col:
-
-    source = st.radio(
-        "Sumber data",
-        ["Upload file CSV", "Gunakan dataset contoh"],
-        horizontal=True
+    uploaded_file = st.file_uploader(
+        "Upload Dataset CSV",
+        type=["csv"],
+        help=f"Maksimal {MAX_FILE_MB} MB."
     )
 
-    if source == "Upload file CSV":
+    if uploaded_file is not None:
 
-        uploaded_file = st.file_uploader(
-            "Upload Dataset CSV",
-            type=["csv"],
-            help=f"Maksimal {MAX_FILE_MB} MB."
-        )
+        ident = f"{uploaded_file.name}-{uploaded_file.size}"
 
-        if uploaded_file is not None:
+        if st.session_state.get("df_ident") != ident:
 
-            ident = f"{uploaded_file.name}-{uploaded_file.size}"
+            try:
+                save_dataset(load_csv(uploaded_file), uploaded_file.name)
+                st.session_state["df_ident"] = ident
+                callout("Dataset berhasil diunggah.")
 
-            if st.session_state.get("df_ident") != ident:
+            except ValueError as e:
+                st.error(str(e))
+                st.stop()
 
-                try:
-                    save_dataset(load_csv(uploaded_file), uploaded_file.name)
-                    st.session_state["df_ident"] = ident
-                    callout("Dataset berhasil diunggah.")
+else:
 
-                except ValueError as e:
-                    st.error(str(e))
-                    st.stop()
+    name = st.selectbox(
+        "Dataset contoh",
+        list(SAMPLES),
+        format_func=lambda n: f"{n} - {SAMPLES[n]}"
+    )
 
-    else:
-
-        name = st.selectbox(
-            "Dataset contoh",
-            list(SAMPLES),
-            format_func=lambda n: f"{n} - {SAMPLES[n]}"
-        )
-
-        if st.button("Muat dataset contoh"):
-            save_dataset(pd.read_csv(SAMPLE_DIR / name), name)
-            st.session_state["df_ident"] = f"sample-{name}"
-
-with sticker_col:
-    st.write("")
-    sticker("bunny.png", 125)
-    sticker("fish.png", 145)
+    if st.button("Muat dataset contoh"):
+        save_dataset(pd.read_csv(SAMPLE_DIR / name), name)
+        st.session_state["df_ident"] = f"sample-{name}"
 
 
-# =========================================================
-# DATASET AKTIF
-# =========================================================
-
+#dataset aktif
 df = st.session_state.get("df")
 
 if df is None:
@@ -281,10 +221,7 @@ if df is None:
 callout(f"Dataset aktif: <b>{st.session_state['df_name']}</b>")
 
 
-# =========================================================
-# PREVIEW DATASET
-# =========================================================
-
+#hasil dataset
 st.divider()
 
 st.subheader("Preview Dataset")
@@ -297,10 +234,7 @@ if len(df) > 5:
 st.dataframe(df.head(n_preview))
 
 
-# =========================================================
-# INFORMASI DASAR DATASET
-# =========================================================
-
+#informasi dataset
 st.divider()
 
 st.subheader("Informasi Dataset")
@@ -318,10 +252,7 @@ c5.metric("Variabel kategorik", df.shape[1] - n_num)
 c6.metric("Baris duplikat", int(df.duplicated().sum()))
 
 
-# =========================================================
-# DETAIL PER VARIABEL
-# =========================================================
-
+#detail per variabel dataset
 info = pd.DataFrame({
     "Variabel": df.columns,
     "Tipe": [str(t) for t in df.dtypes],
@@ -346,19 +277,13 @@ with right:
         st.bar_chart(missing.set_index("Variabel")["Missing"], color="#F5A623")
 
 
-# =========================================================
-# STATISTIK DESKRIPTIF
-# =========================================================
-
+#statistik deskriptif
 if n_num > 0:
     with st.expander("Statistik Deskriptif (Variabel Numerik)"):
         st.dataframe(df.describe().T.round(3))
 
 
-# =========================================================
-# PENUTUP: tombol lanjut ke halaman berikutnya
-# =========================================================
-
+# penutup lanjut ke halaman berikutnya
 st.divider()
 
 callout("Dataset siap dipakai. Pilih analisis yang ingin dijalankan.")
