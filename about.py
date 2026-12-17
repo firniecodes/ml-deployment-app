@@ -1,6 +1,7 @@
 import streamlit as st
+import base64
+from pathlib import Path
 
-# ===== ISI DATA ANGGOTA DI SINI =====
 members = [
     {"no": "01", "name": "Rizki Desta Maharani", "nim": "24031030027",
      "tasks": ["Supervised Learning page", "Model training & prediction"]},
@@ -13,6 +14,14 @@ members = [
     {"no": "05", "name": "Azarine Dzakia Isra", "nim": "24031030050",
      "tasks": ["Upload Data page", "Dataset preview & info", "Data preprocessing"]},
 ]
+
+def logo_b64(nama_file):
+    path = Path(__file__).parent / "assets" / nama_file
+    if path.exists():
+        return base64.b64encode(path.read_bytes()).decode()
+    return ""
+
+LOGO_UNY = logo_b64("logo_uny.png")
 
 st.markdown("""
 <style>
@@ -29,6 +38,20 @@ st.markdown("""
 .about-hero .label {color: #F59E0B; font-size: 13px; font-weight: 700; letter-spacing: 2px; margin-bottom: 10px;}
 .about-hero .title {color: #FFFFFF; font-size: 34px; font-weight: 800; margin-bottom: 8px;}
 .about-hero .sub {color: #D1D5DB; font-size: 15px; line-height: 1.6;}
+
+.about-hero .uny-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    color: #D1D5DB;
+    font-size: 15px;
+}
+.about-hero .uny-logo {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
 
 /* KARTU ANGGOTA */
 [class*="st-key-member_"] {
@@ -123,13 +146,17 @@ div[data-testid="stDialog"] div[role="dialog"] {
 }
 """, unsafe_allow_html=True)
 
-st.markdown("""
+st.markdown(f"""
 <div class="about-hero">
     <div class="label">THE TEAM BEHIND PATTERNLAB</div>
     <div class="title">Meet Our Team</div>
-    <div class="sub">Group project from <b>Statistika G 2024</b><br>
-    Universitas Negeri Yogyakarta</div>
+    <div class="sub">Group project from <b>Statistika G 2024</b></div>
+    <div class="uny-row">
+        <img class="uny-logo" src="data:image/png;base64,{LOGO_UNY}">
+        <span>Universitas Negeri Yogyakarta</span>
+    </div>
 </div>
+
 """, unsafe_allow_html=True)
 
 @st.dialog("Team Member")
