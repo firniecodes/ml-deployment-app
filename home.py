@@ -227,6 +227,39 @@ a[data-testid="stPageLink-NavLink"]:hover {
     background: #FFFBEB;
 }
 
+/* KOTAK ALUR */
+.st-key-card_1, .st-key-card_2, .st-key-card_3, .st-key-card_4 {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 14px;
+    min-height: 270px;
+}
+
+/* TOMBOL BERWARNA (selector dibuat spesifik supaya mengalahkan CSS tombol lama) */
+.st-key-btn_upload div[data-testid="stButton"] > button {
+    background: #F59E0B !important;
+    border: none !important;
+}
+.st-key-btn_upload div[data-testid="stButton"] > button p {color: #171717 !important;}
+
+.st-key-btn_sup div[data-testid="stButton"] > button {
+    background: #292929 !important;
+    border: none !important;
+}
+.st-key-btn_sup div[data-testid="stButton"] > button p {color: #F59E0B !important;}
+
+.st-key-btn_unsup div[data-testid="stButton"] > button {
+    background: #D97706 !important;
+    border: none !important;
+}
+.st-key-btn_unsup div[data-testid="stButton"] > button p {color: #FFFFFF !important;}
+
+[class*="st-key-btn_"] div[data-testid="stButton"] > button {
+    min-height: 44px;
+    margin-top: 6px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -316,69 +349,45 @@ st.subheader("Alur Penggunaan Aplikasi")
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    st.markdown("""
-    <div class="workflow-card">
+    with st.container(border=True, key="card_1"):
+        st.markdown("""
         <div class="workflow-number">01</div>
         <div class="workflow-title">Upload Data</div>
-        <div class="workflow-description">
-            Unggah dataset CSV.
-        
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.page_link(
-        "pages/1_Upload_Data.py",
-        label="Upload CSV",
-        use_container_width=True
-    )
+        <div class="workflow-description">Unggah dataset CSV.</div>
+        """, unsafe_allow_html=True)
+        with st.container(key="btn_upload"):
+            if st.button("Upload CSV", key="go_upload", use_container_width=True):
+                st.switch_page("pages/1_Upload_Data.py")
 
 with col2:
-    st.markdown("""
-    <div class="workflow-card">
+    with st.container(key="card_2"):
+        st.markdown("""
         <div class="workflow-number">02</div>
         <div class="workflow-title">Pilih Metode</div>
-        <div class="workflow-description">
-            Tentukan algoritma.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.page_link(
-        "pages/2_Supervised.py",
-        label="Supervised Learning",
-        use_container_width=True
-    )
-
-    st.page_link(
-        "pages/3_Unsupervised.py",
-        label="Unsupervised Learning",
-        use_container_width=True
-    )
+        <div class="workflow-description">Tentukan algoritma.</div>
+        """, unsafe_allow_html=True)
+        with st.container(key="btn_sup"):
+            if st.button("Supervised Learning", key="go_sup", use_container_width=True):
+                st.switch_page("pages/2_Supervised.py")
+        with st.container(key="btn_unsup"):
+            if st.button("Unsupervised Learning", key="go_unsup", use_container_width=True):
+                st.switch_page("pages/3_Unsupervised.py")
 
 with col3:
-    st.markdown("""
-    <div class="workflow-card">
+    with st.container(key="card_3"):
+        st.markdown("""
         <div class="workflow-number">03</div>
         <div class="workflow-title">Analisis Data</div>
-        <div class="workflow-description">
-            Jalankan model.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
+        <div class="workflow-description">Jalankan model.</div>
+        """, unsafe_allow_html=True)
 
 with col4:
-    st.markdown("""
-    <div class="workflow-card">
+    with st.container(key="card_4"):
+        st.markdown("""
         <div class="workflow-number">04</div>
         <div class="workflow-title">Lihat Results</div>
-        <div class="workflow-description">
-            Evaluasi hasil analisis.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-
+        <div class="workflow-description">Evaluasi hasil analisis.</div>
+        """, unsafe_allow_html=True)
 
 # ==========================================
 # MEET OUR TEAM
