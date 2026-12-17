@@ -42,15 +42,20 @@ h2, h3 {
     margin-bottom: 12px;
 }
 
-.hero-title {
-    color: #FFFFFF;
-    font-size: 37px;
+.hero-title .hero-brand {
+    color: #F59E0B;
+    font-size: 54px;
     font-weight: 800;
-    line-height: 1.2;
-    margin-bottom: 15px;
+    line-height: 1.1;
 }
 
-.hero-title span {
+.hero-title .hero-tagline {
+    color: #FFFFFF;
+    font-size: 34px;
+    font-weight: 500;
+}
+
+.hero-title .hero-brand {
     color: #F59E0B;
 }
 
@@ -227,6 +232,39 @@ a[data-testid="stPageLink-NavLink"]:hover {
     background: #FFFBEB;
 }
 
+/* KOTAK ALUR */
+.st-key-card_1, .st-key-card_2, .st-key-card_3, .st-key-card_4 {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 14px;
+    min-height: 270px;
+}
+
+/* TOMBOL BERWARNA (selector dibuat spesifik supaya mengalahkan CSS tombol lama) */
+.st-key-btn_upload div[data-testid="stButton"] > button {
+    background: #F59E0B !important;
+    border: none !important;
+}
+.st-key-btn_upload div[data-testid="stButton"] > button p {color: #171717 !important;}
+
+.st-key-btn_sup div[data-testid="stButton"] > button {
+    background: #292929 !important;
+    border: none !important;
+}
+.st-key-btn_sup div[data-testid="stButton"] > button p {color: #F59E0B !important;}
+
+.st-key-btn_unsup div[data-testid="stButton"] > button {
+    background: #D97706 !important;
+    border: none !important;
+}
+.st-key-btn_unsup div[data-testid="stButton"] > button p {color: #FFFFFF !important;}
+
+[class*="st-key-btn_"] div[data-testid="stButton"] > button {
+    min-height: 44px;
+    margin-top: 6px;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -239,12 +277,11 @@ st.markdown("""
 <div class="hero-section">
 <div class="hero-label">MACHINE LEARNING WEB APPLICATION</div>
 <div class="hero-title">
-Explore Your Data<br>
-with <span>Machine Learning</span>
+<span class="hero-brand">PatternLab</span><br>
+<span class="hero-tagline">Explore Patterns in Your Data</span>
 </div>
 <div class="hero-description">
-Platform analisis data menggunakan metode
-Supervised Learning dan Unsupervised Learning.
+Platform Analisis Data Berbasis Machine Learning Tanpa Coding
 </div>
 </div>
 """, unsafe_allow_html=True)
@@ -316,120 +353,45 @@ st.subheader("Alur Penggunaan Aplikasi")
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    st.markdown("""
-    <div class="workflow-card">
+    with st.container(border=True, key="card_1"):
+        st.markdown("""
         <div class="workflow-number">01</div>
         <div class="workflow-title">Upload Data</div>
-        <div class="workflow-description">
-            Unggah dataset CSV.
-        
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.page_link(
-        "pages/1_Upload_Data.py",
-        label="Upload CSV",
-        use_container_width=True
-    )
+        <div class="workflow-description">Unggah dataset CSV.</div>
+        """, unsafe_allow_html=True)
+        with st.container(key="btn_upload"):
+            if st.button("Upload CSV", key="go_upload", use_container_width=True):
+                st.switch_page("pages/1_Upload_Data.py")
 
 with col2:
-    st.markdown("""
-    <div class="workflow-card">
+    with st.container(key="card_2"):
+        st.markdown("""
         <div class="workflow-number">02</div>
         <div class="workflow-title">Pilih Metode</div>
-        <div class="workflow-description">
-            Tentukan algoritma.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.page_link(
-        "pages/2_Supervised.py",
-        label="Supervised Learning",
-        use_container_width=True
-    )
-
-    st.page_link(
-        "pages/3_Unsupervised.py",
-        label="Unsupervised Learning",
-        use_container_width=True
-    )
+        <div class="workflow-description">Tentukan algoritma.</div>
+        """, unsafe_allow_html=True)
+        with st.container(key="btn_sup"):
+            if st.button("Supervised Learning", key="go_sup", use_container_width=True):
+                st.switch_page("pages/2_Supervised.py")
+        with st.container(key="btn_unsup"):
+            if st.button("Unsupervised Learning", key="go_unsup", use_container_width=True):
+                st.switch_page("pages/3_Unsupervised.py")
 
 with col3:
-    st.markdown("""
-    <div class="workflow-card">
+    with st.container(key="card_3"):
+        st.markdown("""
         <div class="workflow-number">03</div>
         <div class="workflow-title">Analisis Data</div>
-        <div class="workflow-description">
-            Jalankan model.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
+        <div class="workflow-description">Jalankan model.</div>
+        """, unsafe_allow_html=True)
 
 with col4:
-    st.markdown("""
-    <div class="workflow-card">
+    with st.container(key="card_4"):
+        st.markdown("""
         <div class="workflow-number">04</div>
         <div class="workflow-title">Lihat Results</div>
-        <div class="workflow-description">
-            Evaluasi hasil analisis.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-
-
-# ==========================================
-# MEET OUR TEAM
-# ==========================================
-
-st.write("")
-
-st.markdown("""
-<div class="team-heading">Meet Our Team</div>
-</div>
-""", unsafe_allow_html=True)
-
-if "show_team" not in st.session_state:
-    st.session_state.show_team = False
-
-if st.button(
-    "👥  HIDE OUR TEAM  ↑" if st.session_state.show_team
-    else "👥  MEET OUR TEAM  ↓",
-    key="team_button",
-    use_container_width=True
-):
-    st.session_state.show_team = not st.session_state.show_team
-    
-if st.session_state.show_team:
-
-    members = [
-        ("01", "Rizki Desta Maharani", "24031030027"),
-        ("02", "Firnie Nazwa Salsabila", "24031030036"),
-        ("03", "Riyadh Firdaus", "24031030043"),
-        ("04", "Hasna Dwi Khairunnisa", "24031030048"),
-        ("05", "Azarine Dzakia Isra", "24031030050")
-    ]
-
-    st.write("")
-
-    for number, name, nim in members:
-
-        card = f"""
-        <div class="member-card">
-            <div class="member-number">{number}</div>
-            <div>
-                <div class="member-name">{name}</div>
-                <div class="member-nim">{nim}</div>
-            </div>
-        </div>
-        """
-
-        st.markdown(
-            textwrap.dedent(card),
-            unsafe_allow_html=True
-        )
+        <div class="workflow-description">Evaluasi hasil analisis.</div>
+        """, unsafe_allow_html=True)
 
 
 # ==========================================
