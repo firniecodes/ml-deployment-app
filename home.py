@@ -281,8 +281,7 @@ st.markdown("""
 <span class="hero-tagline">Explore Patterns in Your Data</span>
 </div>
 <div class="hero-description">
-Platform analisis data menggunakan metode
-Supervised Learning dan Unsupervised Learning.
+Platform Analisis Data Berbasis Machine Learning Tanpa Coding
 </div>
 </div>
 """, unsafe_allow_html=True)
