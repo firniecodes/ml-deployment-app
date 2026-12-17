@@ -20,6 +20,7 @@ Melalui PatternLab, pengguna dapat mengunggah dataset, memilih metode analisis, 
 
 ## Teknologi yang Digunakan
 - Python
+
 Packages:
 - streamlit
 - pandas
