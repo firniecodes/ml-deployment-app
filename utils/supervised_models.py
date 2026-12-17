@@ -22,6 +22,16 @@ ALGORITHMS = {
     "classification": ["SVM", "Decision Tree", "Random Forest", "AdaBoost"],
     "regression": ["SVR", "Regression Tree", "Random Forest", "AdaBoost"],
 }
+SPLIT_OPTIONS = {
+    "80% Training : 20% Testing": 0.2,
+    "70% Training : 30% Testing": 0.3,
+    "60% Training : 40% Testing": 0.4,
+}
+# parameter yang ditampilkan di kotak JSON (Detail Metrik)
+HYPER_KEYS = {
+    "C", "kernel", "max_iter", "epsilon", "criterion", "max_depth",
+    "min_samples_split", "n_estimators", "learning_rate", "random_state",
+}
 
 
 # ================================================================ preprocessing
@@ -71,7 +81,7 @@ def build_model(task: str, algo: str, p: dict, seed: int):
     depth = p.get("max_depth") or None  # 0 berarti tanpa batas
     if task == "classification":
         if algo == "SVM":
-            return SVC(C=p["C"], kernel=p["kernel"], random_state=seed)
+            return SVC(C=p["C"], kernel=p["kernel"], max_iter=p["max_iter"], random_state=seed)
         if algo == "Decision Tree":
             return DecisionTreeClassifier(max_depth=depth, min_samples_split=p["min_samples_split"], random_state=seed)
         if algo == "Random Forest":
@@ -85,7 +95,7 @@ def build_model(task: str, algo: str, p: dict, seed: int):
             )
     else:
         if algo == "SVR":
-            return SVR(C=p["C"], kernel=p["kernel"], epsilon=p["epsilon"])
+            return SVR(C=p["C"], kernel=p["kernel"], epsilon=p["epsilon"], max_iter=p["max_iter"])
         if algo == "Regression Tree":
             return DecisionTreeRegressor(max_depth=depth, min_samples_split=p["min_samples_split"], random_state=seed)
         if algo == "Random Forest":
@@ -117,6 +127,24 @@ def get_importance(pipe: Pipeline):
         return None
     imp = pd.DataFrame({"Fitur": names, "Nilai": vals}).sort_values("Nilai", ascending=False).head(20)
     return imp, label
+
+
+def build_report(y_true, y_pred, classes) -> pd.DataFrame:
+    """Classification report sebagai tabel (satu baris per kelas + rata-rata)."""
+    rep = classification_report(y_true, y_pred, labels=classes, output_dict=True, zero_division=0)
+    rows = []
+    for k, v in rep.items():
+        if isinstance(v, dict):
+            rows.append({
+                "Kelas": str(k), "Precision": v["precision"], "Recall": v["recall"],
+                "F1-Score": v["f1-score"], "Support (Jumlah)": int(v["support"]),
+            })
+        else:  # baris accuracy berupa angka tunggal
+            rows.append({
+                "Kelas": str(k), "Precision": np.nan, "Recall": np.nan,
+                "F1-Score": v, "Support (Jumlah)": len(y_true),
+            })
+    return pd.DataFrame(rows)
 
 
 def train_and_evaluate(df, target, features, task, algo, params, test_size, seed=42) -> dict:
@@ -155,6 +183,7 @@ def train_and_evaluate(df, target, features, task, algo, params, test_size, seed
     res = {
         "task": task, "algo": algo, "params": params, "target": target, "features": features,
         "test_size": test_size, "n_train": len(X_tr), "n_test": len(X_te),
+        "hyper": {k: v for k, v in model.get_params(deep=False).items() if k in HYPER_KEYS},
     }
 
     pred_df = X_te.copy()
@@ -171,16 +200,20 @@ def train_and_evaluate(df, target, features, task, algo, params, test_size, seed
             "F1-score (weighted)": f1_score(y_te, y_pred, average="weighted", zero_division=0),
         }
         if len(classes) == 2:
-            try:
-                # SVM tanpa probability=True tidak punya predict_proba, jadi ROC-AUC dilewati
-                metrics["ROC-AUC"] = roc_auc_score(y_te, pipe.predict_proba(X_te)[:, 1])
-            except Exception:
-                pass
+            step = pipe.named_steps["model"]
+            score = None
+            if hasattr(step, "predict_proba"):
+                score = pipe.predict_proba(X_te)[:, 1]
+            elif hasattr(step, "decision_function"):
+                score = pipe.decision_function(X_te)
+            if score is not None:
+                pos = (y_te.values == classes[1]).astype(int)
+                res["roc_y"] = pos
+                res["roc_score"] = score
+                metrics["ROC-AUC"] = roc_auc_score(pos, score)
         res["classes"] = classes
         res["cm"] = confusion_matrix(y_te, y_pred, labels=classes)
-        res["report"] = pd.DataFrame(
-            classification_report(y_te, y_pred, labels=classes, output_dict=True, zero_division=0)
-        ).T.round(3)
+        res["report"] = build_report(y_te, y_pred, classes)
         pred_df["benar"] = (y_te.values == y_pred)
     else:
         mse = mean_squared_error(y_te, y_pred)
