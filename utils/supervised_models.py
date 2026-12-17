@@ -23,6 +23,9 @@ ALGORITHMS = {
     "regression": ["SVR", "Regression Tree", "Random Forest", "AdaBoost"],
 }
 
+# Pilihan proporsi data: label -> proporsi testing
+SPLIT_OPTIONS = {"80% Training : 20% Testing": 0.2, "70% Training : 30% Testing": 0.3, "60% Training : 40% Testing": 0.4}
+
 
 # ================================================================ preprocessing
 def replace_inf(df: pd.DataFrame) -> pd.DataFrame:
@@ -71,7 +74,7 @@ def build_model(task: str, algo: str, p: dict, seed: int):
     depth = p.get("max_depth") or None  # 0 berarti tanpa batas
     if task == "classification":
         if algo == "SVM":
-            return SVC(C=p["C"], kernel=p["kernel"], random_state=seed)
+            return SVC(C=p["C"], kernel=p["kernel"], max_iter=p["max_iter"], random_state=seed)
         if algo == "Decision Tree":
             return DecisionTreeClassifier(max_depth=depth, min_samples_split=p["min_samples_split"], random_state=seed)
         if algo == "Random Forest":
@@ -85,7 +88,7 @@ def build_model(task: str, algo: str, p: dict, seed: int):
             )
     else:
         if algo == "SVR":
-            return SVR(C=p["C"], kernel=p["kernel"], epsilon=p["epsilon"])
+            return SVR(C=p["C"], kernel=p["kernel"], epsilon=p["epsilon"], max_iter=p["max_iter"])
         if algo == "Regression Tree":
             return DecisionTreeRegressor(max_depth=depth, min_samples_split=p["min_samples_split"], random_state=seed)
         if algo == "Random Forest":
@@ -170,9 +173,8 @@ def train_and_evaluate(df, target, features, task, algo, params, test_size, seed
             "Recall (weighted)": recall_score(y_te, y_pred, average="weighted", zero_division=0),
             "F1-score (weighted)": f1_score(y_te, y_pred, average="weighted", zero_division=0),
         }
-        if len(classes) == 2:
+        if len(classes) == 2 and hasattr(pipe.named_steps["model"], "predict_proba"):
             try:
-                # SVM tanpa probability=True tidak punya predict_proba, jadi ROC-AUC dilewati
                 metrics["ROC-AUC"] = roc_auc_score(y_te, pipe.predict_proba(X_te)[:, 1])
             except Exception:
                 pass
