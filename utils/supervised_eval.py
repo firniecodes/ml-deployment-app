@@ -13,6 +13,15 @@ from sklearn.metrics import (
     recall_score,
 )
 
+# Background grafik gelap (samain dengan tema Streamlit), tulisan putih
+BG = "#0E1117"
+plt.rcParams.update({
+    "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG,
+    "text.color": "white", "axes.labelcolor": "white", "axes.edgecolor": "white",
+    "xtick.color": "white", "ytick.color": "white",
+    "legend.facecolor": BG, "legend.edgecolor": "white",
+})
+
 
 def hitung_metrik(task, y_test, y_pred):
     """Return dict {nama metrik: nilai}. task: 'classification' / 'regression'."""
@@ -57,7 +66,7 @@ def buat_grafik(task, y_test, y_pred):
     if task == "classification":
         fig, ax = plt.subplots(figsize=(6, 5))
         ConfusionMatrixDisplay.from_predictions(
-            _label(y_test), _label(y_pred), ax=ax, cmap="Blues", colorbar=False,
+            _label(y_test), _label(y_pred), ax=ax, cmap="YlOrBr", colorbar=False,
             xticks_rotation=45,
         )
         ax.set(xlabel="Prediksi", ylabel="Aktual")
