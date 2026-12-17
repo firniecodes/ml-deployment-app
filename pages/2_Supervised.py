@@ -1,7 +1,13 @@
+import html
+import json
+import math
+
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
+from sklearn.metrics import auc, roc_curve
 
 from utils.supervised_models import ALGORITHMS, SPLIT_OPTIONS, TASKS, detect_task, split_columns, train_and_evaluate
 
@@ -14,8 +20,15 @@ ALGO_LABELS = {
     "AdaBoost": "AdaBoost",
 }
 
+PLOT_CFG = {"displaylogo": False, "modeBarButtonsToAdd": ["drawrect", "eraseshape"]}
+
 STYLE = """
 <style>
+.stApp {background:#FAFAFA;}
+[data-testid="stSidebar"] {background:#111111;}
+[data-testid="stSidebarNav"] span {color:#E5E5E5 !important;}
+[data-testid="stSidebarNav"] a[aria-current="page"] span {color:#F5A623 !important;}
+
 .sl-hero {background:#1E1E1F; border-top:4px solid #F5A623; border-radius:14px; padding:26px 30px; margin-bottom:18px;}
 .sl-eyebrow {color:#F5A623; font-size:0.75rem; letter-spacing:0.12em; font-weight:600; text-transform:uppercase;}
 .sl-hero h1 {color:#FFFFFF; font-size:1.9rem; margin:8px 0 8px 0;}
@@ -23,6 +36,9 @@ STYLE = """
 .sl-ds {font-size:0.9rem; color:#333; margin-bottom:14px;}
 .sl-ok {background:#E6F7EC; color:#1E7B3A; border-radius:999px; padding:3px 10px; font-size:0.78rem; margin-left:6px;}
 .sl-sec {font-size:1.05rem; font-weight:700; color:#111; margin:4px 0 10px 0;}
+.sl-head {font-size:1.25rem; font-weight:700; color:#111; margin:4px 0 8px 0;}
+.sl-meta {color:#333; font-size:0.92rem; margin-bottom:14px;}
+.sl-meta span {margin-right:18px;}
 .sl-alert {background:#3A2A05; border:1px solid #6B4D0A; border-radius:14px; padding:22px 26px; color:#FFFFFF; margin-bottom:8px;}
 .sl-alert h3 {color:#FFFFFF; margin:6px 0; font-size:1.1rem;}
 .sl-alert p {color:#E8DCC0; margin:0;}
@@ -31,9 +47,37 @@ STYLE = """
 .sl-card h4 {margin:10px 0 6px 0; font-size:1rem;}
 .sl-card p {color:#555; font-size:0.9rem; margin:0;}
 .sl-icon {color:#F5A623; font-size:1.2rem; font-weight:700;}
-.st-key-card1, .st-key-card2, .st-key-card3 {background:#FFFFFF; border-radius:14px;}
-.st-key-cta_upload button, .st-key-sup_run button {background:#F5A623; color:#000000; border:none; font-weight:600;}
-.st-key-cta_upload button:hover, .st-key-sup_run button:hover {background:#FFB743; color:#000000;}
+
+.sl-mcard {background:#111111; border:1px solid #111111; border-radius:12px; padding:14px 18px;
+           height:112px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center;}
+.sl-mlbl {color:#FFFFFF; font-size:0.9rem;}
+.sl-mval {color:#FFFFFF; font-size:1.9rem; font-weight:700; line-height:1.2; margin-top:4px;}
+.sl-msub {color:#9BD3AE; font-size:0.78rem; margin-top:4px; min-height:1em;}
+
+.sl-cardhead {margin-bottom:8px;}
+.sl-cardhead b {font-size:1.05rem; color:#111;}
+.sl-cardhead small {color:#666;}
+.sl-lbl-inline {text-align:right; font-size:0.9rem; color:#333;}
+
+.sl-tbl-wrap {overflow-x:auto; border:1px solid #E5E5E5; border-radius:10px; background:#FFFFFF;}
+.sl-tbl {width:100%; border-collapse:collapse; font-size:0.88rem; color:#111;}
+.sl-tbl th {text-align:left; padding:10px 12px; background:#FFFFFF; border-bottom:1px solid #E5E5E5; color:#333; font-weight:600; white-space:nowrap;}
+.sl-tbl td {padding:9px 12px; border-bottom:1px solid #F0F0F0; white-space:nowrap;}
+.sl-tbl tr:last-child td {border-bottom:none;}
+.sl-tbl tr.sl-bold td {font-weight:700;}
+.sl-pill-ok {background:#E6F7EC; color:#1E7B3A; border-radius:6px; padding:2px 8px; font-size:0.8rem;}
+.sl-pill-no {background:#FDECEC; color:#B42318; border-radius:6px; padding:2px 8px; font-size:0.8rem;}
+
+.sl-note {display:block; box-sizing:border-box; height:40px; line-height:24px; background:#FFFFFF;
+          border:1px solid #E5E5E5; border-radius:8px; padding:7px 14px; color:#333; font-size:0.92rem;
+          white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+[data-testid="stMarkdownContainer"]:has(> .sl-note),
+div[data-testid="stElementContainer"]:has(.sl-note),
+div.element-container:has(.sl-note) {margin:0 !important; padding:0 !important;}
+
+.st-key-cta_upload button, .st-key-sup_run button, .st-key-go_results button {background:#F5A623; color:#000000; border:none; font-weight:600;}
+.st-key-cta_upload button:hover, .st-key-sup_run button:hover, .st-key-go_results button:hover {background:#FFB743; color:#000000;}
+div[data-testid="stSegmentedControl"] button[aria-checked="true"] {background:#F5A623 !important; color:#000000 !important;}
 </style>
 """
 
@@ -57,7 +101,7 @@ def require_data_or_landing() -> bool:
     st.markdown(
         """
 <div class="sl-alert">
-<div class="sl-icon">&#8593;</div>
+<div class="sl-icon" style="color:#FFFFFF;">&#8593;</div>
 <h3>Belum Ada Dataset yang Dipilih</h3>
 <p>Untuk mulai menggunakan Supervised Learning, unggah file dataset (.csv) di menu <b>Upload Data</b> terlebih dahulu.</p>
 </div>
@@ -129,58 +173,320 @@ def param_inputs(algo: str, prefix: str, first_row) -> dict:
     return p
 
 
-def metric_row(metrics: dict):
-    cols = st.columns(len(metrics))
-    for col, (name, val) in zip(cols, metrics.items()):
-        col.metric(name, f"{val:.4f}")
-
-
-def render_result(res: dict):
-    st.markdown(
-        f"**Model:** {ALGO_LABELS.get(res['algo'], res['algo'])} &nbsp;|&nbsp; **Kasus:** "
-        f"{'Klasifikasi' if res['task'] == 'classification' else 'Regresi'} &nbsp;|&nbsp; "
-        f"**Target:** `{res['target']}` &nbsp;|&nbsp; **Train/Test:** {res['n_train']}/{res['n_test']} observasi"
+# ================================================================ helper tampilan hasil
+def html_table(headers, rows, bold=()):
+    """Bangun tabel HTML. Sel sudah dalam bentuk HTML (sudah di-escape oleh pemanggil)."""
+    head = "".join(f"<th>{html.escape(h)}</th>" for h in headers)
+    body = ""
+    for i, r in enumerate(rows):
+        cls = ' class="sl-bold"' if i in bold else ""
+        body += f"<tr{cls}>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>"
+    return (
+        f'<div class="sl-tbl-wrap"><table class="sl-tbl"><thead><tr>{head}</tr></thead>'
+        f"<tbody>{body}</tbody></table></div>"
     )
-    metric_row(res["metrics"])
-    t1, t2, t3 = st.tabs(["Visualisasi", "Tabel Prediksi", "Detail Metrik"])
 
-    with t1:
-        if res["task"] == "classification":
+
+def fmt_cell(v) -> str:
+    if isinstance(v, float):
+        if pd.isna(v):
+            return ""
+        return f"{v:.1f}" if v.is_integer() else f"{v:.4f}".rstrip("0").rstrip(".")
+    return html.escape(str(v))
+
+
+def f3(v) -> str:
+    return "" if pd.isna(v) else f"{float(v):.3f}"
+
+
+def metric_cards(metrics: dict):
+    items = list(metrics.items())
+    cols = st.columns(len(items))
+    for col, (name, val) in zip(cols, items):
+        sub = f"{val * 100:.1f}% akurasi" if name == "Accuracy" else "&nbsp;"
+        col.markdown(
+            f'<div class="sl-mcard"><div class="sl-mlbl">{html.escape(name)}</div>'
+            f'<div class="sl-mval">{val:.4f}</div><div class="sl-msub">{sub}</div></div>',
+            unsafe_allow_html=True,
+        )
+
+
+def render_visual(res: dict):
+    if res["task"] == "classification":
+        with st.container(border=True, key="res_cm"):
+            st.markdown('<div class="sl-cardhead"><b>Confusion Matrix</b></div>', unsafe_allow_html=True)
             fig = px.imshow(
                 res["cm"], x=res["classes"], y=res["classes"], text_auto=True, aspect="auto",
-                labels=dict(x="Prediksi", y="Aktual", color="Jumlah"),
-                color_continuous_scale="YlOrBr", title="Confusion Matrix",
+                color_continuous_scale="Oranges",
+                labels=dict(x="Prediksi (Predicted Label)", y="Aktual (True Label)", color="Jumlah Sampel"),
             )
-            st.plotly_chart(fig, use_container_width=True)
-        else:
-            pdf = res["pred_df"]
-            a, b = pdf[f"{res['target']}_aktual"], pdf[f"{res['target']}_prediksi"]
+            fig.update_layout(template="plotly_white", height=340, margin=dict(l=10, r=10, t=10, b=10))
+            st.plotly_chart(fig, use_container_width=True, config=PLOT_CFG)
+            st.caption("Arahkan kursor ke grafik untuk zoom dan unduh gambar lewat toolbar di pojok kanan atas.")
+    else:
+        pdf = res["pred_df"]
+        a, b = pdf[f"{res['target']}_aktual"], pdf[f"{res['target']}_prediksi"]
+        with st.container(border=True, key="res_reg"):
             c1, c2 = st.columns(2)
             fig = px.scatter(x=a, y=b, labels={"x": "Aktual", "y": "Prediksi"}, title="Aktual vs Prediksi", opacity=0.7)
             lo, hi = float(min(a.min(), b.min())), float(max(a.max(), b.max()))
             fig.add_trace(go.Scatter(x=[lo, hi], y=[lo, hi], mode="lines", name="y = x", line=dict(dash="dash")))
-            c1.plotly_chart(fig, use_container_width=True)
-            c2.plotly_chart(
-                px.histogram(pdf, x="error", nbins=30, title="Distribusi Residual (Aktual - Prediksi)"),
-                use_container_width=True,
-            )
+            fig.update_layout(template="plotly_white", height=320)
+            c1.plotly_chart(fig, use_container_width=True, config=PLOT_CFG)
+            fig2 = px.histogram(pdf, x="error", nbins=30, title="Distribusi Residual (Aktual - Prediksi)")
+            fig2.update_layout(template="plotly_white", height=320)
+            c2.plotly_chart(fig2, use_container_width=True, config=PLOT_CFG)
+
+    with st.container(border=True, key="res_imp"):
+        st.markdown(
+            '<div class="sl-cardhead"><b>Feature Importance (Top 20)</b><br>'
+            '<small>Kontribusi fitur terhadap prediksi model</small></div>',
+            unsafe_allow_html=True,
+        )
         if res["importance"] is not None:
-            imp, label = res["importance"]
-            fig = px.bar(imp.iloc[::-1], x="Nilai", y="Fitur", orientation="h", title=f"{label} (Top 20)")
-            st.plotly_chart(fig, use_container_width=True)
+            imp, _ = res["importance"]
+            fig = px.bar(
+                imp.iloc[::-1], x="Nilai", y="Fitur", orientation="h", text="Nilai",
+                color="Nilai", color_continuous_scale=["#FCE3B6", "#F5A623", "#8A4A0B"],
+            )
+            fig.update_traces(texttemplate="%{x:.2f}", textposition="outside", cliponaxis=False)
+            fig.update_layout(
+                template="plotly_white", coloraxis_showscale=False, height=max(260, 34 * len(imp)),
+                margin=dict(l=10, r=40, t=10, b=10), xaxis_title=None, yaxis_title=None,
+            )
+            st.plotly_chart(fig, use_container_width=True, config=PLOT_CFG)
         else:
             st.caption("Algoritma ini tidak menyediakan feature importance.")
 
-    with t2:
-        st.caption("Hasil prediksi pada data testing.")
-        st.dataframe(res["pred_df"], use_container_width=True)
 
-    with t3:
-        if res["task"] == "classification":
-            st.markdown("**Classification Report per Kelas**")
-            st.dataframe(res["report"], use_container_width=True)
-        st.markdown("**Parameter yang Digunakan**")
-        st.json(res["params"] if res["params"] else {"info": "Tanpa parameter"})
+def reset_page():
+    st.session_state["pred_page"] = 1
+
+
+def pg_change(cur: int, total: int):
+    """Callback pagination: panah ‹ ›, atau nomor halaman yang dipilih."""
+    sel = st.session_state.get(f"pg_seg_{cur}")
+    if sel == "‹":
+        new = cur - 1
+    elif sel == "›":
+        new = cur + 1
+    elif sel and str(sel).isdigit():
+        new = int(sel)
+    else:
+        return
+    st.session_state["pred_page"] = max(1, min(total, new))
+
+
+def page_window(cur: int, total: int, span: int = 5) -> list:
+    start = max(1, min(cur - span // 2, total - span + 1))
+    end = min(total, start + span - 1)
+    return list(range(start, end + 1))
+
+
+def render_tabel(res: dict):
+    pdf = res["pred_df"]
+
+    with st.container(border=True, key="res_tabel"):
+        h = st.columns([4, 3, 1.3, 1.1, 1.6], vertical_alignment="center")
+        h[0].markdown(
+            '<div class="sl-cardhead" style="margin:0"><b>Hasil Prediksi pada Data Testing</b></div>',
+            unsafe_allow_html=True,
+        )
+        q = h[1].text_input("Cari data", placeholder="Cari data...", key="pred_q",
+                            label_visibility="collapsed", on_change=reset_page)
+        h[2].markdown('<div class="sl-lbl-inline">Tampilkan baris</div>', unsafe_allow_html=True)
+        per = h[3].selectbox("Tampilkan baris", [10, 25, 50], key="pred_per",
+                             label_visibility="collapsed", on_change=reset_page)
+        h[4].download_button(
+            "Unduh CSV", pdf.to_csv(index=False).encode("utf-8"),
+            file_name=f"prediksi_{res['algo']}.csv", mime="text/csv", key="dl_tabel",
+        )
+        st.markdown(
+            f'<div class="sl-cardhead"><small>Menampilkan {len(pdf)} data pengujian. '
+            'Tabel dapat digeser, diurutkan, dan dicari.</small></div>',
+            unsafe_allow_html=True,
+        )
+
+        if q:
+            mask = pdf.astype(str).apply(lambda s: s.str.contains(q, case=False, regex=False)).any(axis=1)
+            filt = pdf[mask]
+        else:
+            filt = pdf
+
+        total = max(1, math.ceil(len(filt) / per))
+        cur = min(max(1, st.session_state.get("pred_page", 1)), total)
+        st.session_state["pred_page"] = cur
+        start = (cur - 1) * per
+        view = filt.iloc[start:start + per]
+
+        rows = []
+        for _, r in view.iterrows():
+            cells = []
+            for col in view.columns:
+                v = r[col]
+                if col == "benar":
+                    cells.append('<span class="sl-pill-ok">✓ Benar</span>' if bool(v)
+                                 else '<span class="sl-pill-no">✗ Salah</span>')
+                else:
+                    cells.append(fmt_cell(v.item() if hasattr(v, "item") else v))
+            rows.append(cells)
+        st.markdown(html_table(list(view.columns), rows), unsafe_allow_html=True)
+
+        shown_from = start + 1 if len(filt) else 0
+        f = st.columns([5, 3], vertical_alignment="center")
+        f[0].caption(f"Menampilkan {shown_from}-{min(start + per, len(filt))} dari {len(filt)} data")
+        if total > 1:
+            nums = [str(n) for n in page_window(cur, total)]
+            f[1].segmented_control(
+                "Halaman", ["‹"] + nums + ["›"], default=str(cur),
+                key=f"pg_seg_{cur}", on_change=pg_change, args=(cur, total),
+                label_visibility="collapsed",
+            )
+
+
+def report_frame(res: dict) -> pd.DataFrame:
+    """Samakan format classification report dan isi Support untuk baris Accuracy."""
+    rep = res["report"].copy()
+    if "Kelas" not in rep.columns:
+        rep = rep.reset_index().rename(columns={"index": "Kelas"})
+    rep = rep.rename(columns={
+        "precision": "Precision", "recall": "Recall", "f1-score": "F1-Score", "support": "Support (Jumlah)",
+    })
+    names = {"accuracy": "Accuracy", "macro avg": "Macro Avg", "weighted avg": "Weighted Avg"}
+    classes_str = [str(c) for c in res["classes"]]
+    rep["Kelas"] = rep["Kelas"].astype(str).map(
+        lambda k: f"Kelas {k}" if k in classes_str else names.get(k, k)
+    )
+    n = len(res["pred_df"])
+    is_acc = rep["Kelas"] == "Accuracy"
+    rep.loc[is_acc, "Support (Jumlah)"] = n
+    return rep
+
+
+def render_param(res: dict):
+    """Parameter model dirender dalam iframe terpisah agar CSS Streamlit tidak menimpa tampilannya."""
+    hyper = res.get("hyper") or res.get("params") or {}
+    js = html.escape(json.dumps(hyper, indent=2, default=str))
+    label = html.escape(ALGO_LABELS.get(res["algo"], res["algo"]))
+
+    with st.container(border=True, key="res_param"):
+        st.markdown(
+            '<div class="sl-cardhead"><b>Parameter Model yang Digunakan</b><br>'
+            f'<small>Konfigurasi hyperparameter model {label}</small></div>',
+            unsafe_allow_html=True,
+        )
+        doc = f"""
+<html><head><meta charset="utf-8"><style>
+  html, body {{ margin:0; padding:0; background:transparent; font-family:"Source Sans Pro", Arial, sans-serif; }}
+  .wrap {{ display:flex; gap:16px; align-items:stretch; }}
+  .code {{ flex:1.6; background:#1E1E1F; border-radius:10px; padding:16px 18px; box-sizing:border-box; min-height:120px; }}
+  pre {{ margin:0; color:#FFFFFF; font-size:13px; line-height:1.45; font-family:Consolas, monospace; white-space:pre-wrap; }}
+  .card {{ flex:1; border:1px solid #E5E5E5; border-radius:10px; padding:16px 18px; box-sizing:border-box;
+           background:#FFFFFF; color:#111; display:flex; flex-direction:column; justify-content:space-between; }}
+  .ht {{ font-weight:700; font-size:15px; }}
+  .hn {{ color:#555; font-size:13px; margin-top:14px; }}
+</style></head><body>
+  <div class="wrap">
+    <div class="code"><pre>{js}</pre></div>
+    <div class="card">
+      <div class="ht">&#9881; Hyperparameters (JSON)</div>
+      <div class="hn">&#9432; Model dilatih menggunakan scikit-learn dengan parameter yang dipilih.</div>
+    </div>
+  </div>
+</body></html>
+"""
+        components.html(doc, height=190)
+
+
+def render_detail(res: dict):
+    if res["task"] == "classification":
+        rep = report_frame(res)
+        with st.container(border=True, key="res_rep"):
+            h1, h2, h3c = st.columns([6, 1.5, 1.7], vertical_alignment="center")
+            h1.markdown(
+                '<div class="sl-cardhead"><b>Classification Report per Kelas</b><br>'
+                '<small>Metrik performa model untuk setiap kategori/kelas target</small></div>',
+                unsafe_allow_html=True,
+            )
+            with h2.popover("Salin Laporan"):
+                st.code(rep.to_string(index=False), language=None)
+            show_roc = h3c.toggle("Lihat Kurva ROC", key="roc_toggle")
+
+            rows, bold = [], []
+            for _, r in rep.iterrows():
+                name = str(r["Kelas"])
+                if name in ("Accuracy", "Macro Avg", "Weighted Avg"):
+                    bold.append(len(rows))
+                sup = "" if pd.isna(r["Support (Jumlah)"]) else str(int(r["Support (Jumlah)"]))
+                rows.append([
+                    html.escape(name), f3(r["Precision"]), f3(r["Recall"]), f3(r["F1-Score"]), sup,
+                ])
+            st.markdown(
+                html_table(["Kelas", "Precision", "Recall", "F1-Score", "Support (Jumlah)"], rows, bold),
+                unsafe_allow_html=True,
+            )
+
+            if show_roc:
+                if "roc_y" in res:
+                    fpr, tpr, _ = roc_curve(res["roc_y"], res["roc_score"])
+                    fig = go.Figure()
+                    fig.add_trace(go.Scatter(x=fpr, y=tpr, mode="lines", name=f"ROC (AUC = {auc(fpr, tpr):.3f})",
+                                             line=dict(color="#F5A623")))
+                    fig.add_trace(go.Scatter(x=[0, 1], y=[0, 1], mode="lines", name="Acak", line=dict(dash="dash")))
+                    fig.update_layout(template="plotly_white", height=360,
+                                      xaxis_title="False Positive Rate", yaxis_title="True Positive Rate")
+                    st.plotly_chart(fig, use_container_width=True, config=PLOT_CFG)
+                else:
+                    st.info("Kurva ROC hanya tersedia untuk klasifikasi dua kelas dengan model yang menghasilkan skor.")
+    else:
+        with st.container(border=True, key="res_rep"):
+            st.markdown(
+                '<div class="sl-cardhead"><b>Metrik Evaluasi Regresi</b><br>'
+                '<small>Ringkasan performa model pada data testing</small></div>',
+                unsafe_allow_html=True,
+            )
+            rows = [[html.escape(k), f"{v:.4f}"] for k, v in res["metrics"].items()]
+            st.markdown(html_table(["Metrik", "Nilai"], rows), unsafe_allow_html=True)
+
+    render_param(res)
+
+
+def render_hasil(res: dict):
+    st.markdown(
+        '<div class="sl-head">Hasil Analisis <span class="sl-ok">Model Siap Diunduh</span></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        f'<div class="sl-meta"><span><b>Model:</b> {ALGO_LABELS.get(res["algo"], res["algo"])}</span>'
+        f'<span><b>Kasus:</b> {"Klasifikasi" if res["task"] == "classification" else "Regresi"}</span>'
+        f'<span><b>Target:</b> {res["target"]}</span>'
+        f'<span><b>Train/Test:</b> {res["n_train"]} / {res["n_test"]} observasi</span></div>',
+        unsafe_allow_html=True,
+    )
+    metric_cards(res["metrics"])
+
+    view = st.segmented_control(
+        "Tampilan", ["Visualisasi", "Tabel Prediksi", "Detail Metrik"],
+        default="Visualisasi", key="sup_view",
+    ) or "Visualisasi"
+
+    if view == "Visualisasi":
+        render_visual(res)
+    elif view == "Tabel Prediksi":
+        render_tabel(res)
+    else:
+        render_detail(res)
+
+    csv_bytes = res["pred_df"].to_csv(index=False).encode("utf-8")
+    c1, c2, c3 = st.columns([5, 1.3, 1.8], vertical_alignment="center")
+    c1.markdown(
+        '<div class="sl-note">Unduh hasil prediksi dan bandingkan beberapa model di halaman <b>Results</b>.</div>',
+        unsafe_allow_html=True,
+    )
+    c2.download_button("Unduh CSV", csv_bytes, file_name=f"prediksi_{res['algo']}.csv",
+                       mime="text/csv", key="dl_bawah")
+    if c3.button("Lanjut ke Results  →", key="go_results"):
+        st.switch_page("pages/4_Results.py")
 
 
 def page():
@@ -264,18 +570,17 @@ def page():
                     res = train_and_evaluate(df, target, features, task, algo, params, test_size, int(seed))
                 res["algo"] = algo
                 st.session_state["sup_result"] = res
-                row_hist = {"Kasus": task_label, "Target": target, "Algoritma": algo, "Test (%)": int(test_size * 100)}
-                row_hist.update({k: round(float(v), 4) for k, v in res["metrics"].items()})
-                st.session_state.setdefault("sup_history", []).append(row_hist)
+                st.session_state["pred_page"] = 1
+                hist = {"Kasus": task_label, "Target": target, "Algoritma": algo, "Test (%)": int(test_size * 100)}
+                hist.update({k: round(float(v), 4) for k, v in res["metrics"].items()})
+                st.session_state.setdefault("sup_history", []).append(hist)
                 st.success("Analisis selesai.")
             except Exception as e:
                 st.error(f"Analisis gagal: {e}")
 
     if "sup_result" in st.session_state:
         st.divider()
-        st.subheader("Hasil Analisis")
-        render_result(st.session_state["sup_result"])
-        st.info("Unduh hasil prediksi dan bandingkan beberapa model di halaman **Results**.")
+        render_hasil(st.session_state["sup_result"])
 
 
 page()
