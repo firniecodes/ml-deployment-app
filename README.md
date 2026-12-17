@@ -1,12 +1,9 @@
 Proyek Akhir Pembelajaran Mesin Statistika
 # PatternLab
-### Explore Data, Discover Patterns.
-
 PatternLab merupakan aplikasi berbasis web yang dirancang untuk memudahkan pengguna dalam melakukan analisis data menggunakan metode Machine Learning tanpa perlu menulis kode pemrograman.
 Melalui PatternLab, pengguna dapat mengunggah dataset, memilih metode analisis, mengatur parameter model, serta melihat hasil analisis secara interaktif.
 
 ## Fitur Utama
-
 - **Upload Data** — Mengunggah dataset dalam format CSV.
 - **Supervised Learning** — Melakukan analisis menggunakan algoritma pembelajaran terawasi.
 - **Unsupervised Learning** — Menemukan pola dan mengelompokkan data menggunakan algoritma pembelajaran tidak terawasi.
@@ -14,7 +11,6 @@ Melalui PatternLab, pengguna dapat mengunggah dataset, memilih metode analisis, 
 - **Visualisasi Hasil** — Menampilkan hasil analisis dalam bentuk tabel, grafik, dan visualisasi lainnya.
 
 ## Alur Penggunaan
-
 1. Buka aplikasi PatternLab.
 2. Unggah dataset dalam format CSV.
 3. Pilih jenis analisis: Supervised Learning atau Unsupervised Learning.
@@ -23,23 +19,23 @@ Melalui PatternLab, pengguna dapat mengunggah dataset, memilih metode analisis, 
 6. Jalankan analisis dan lihat hasilnya pada halaman Results.
 
 ## Teknologi yang Digunakan
-
 - Python
-- Streamlit
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib / Seaborn
+Packages:
+- streamlit
+- pandas
+- numpy
+- scikit-learn
+- matplotlib
+- seaborn
+- plotly
+- scikit-fuzzy
 
 ## Struktur Proyek
-
 ```text
-ml-deployment-app/
 App.py
 home.py
 requirements.txt
-
-pages
+pages:
     1_Upload_Data.py
     2_Supervised.py
     3_Unsupervised.py
@@ -47,33 +43,25 @@ pages
 ```
 
 ## Instalasi dan Menjalankan Aplikasi
-
 **1. Clone repository**
-
-```bash
-git clone URL_REPOSITORY
-```
+Clone repository PatternLab melalui GitHub Desktop dengan memilih menu File lalu Clone Repository, kemudian pilih repository yang akan digunakan dan tentukan lokasi penyimpanannya.
 
 **2. Masuk ke direktori proyek**
-
 ```bash
 cd ml-deployment-app
 ```
 
 **3. Install library**
-
 ```bash
 pip install -r requirements.txt
 ```
 
 **4. Jalankan aplikasi**
-
 ```bash
 streamlit run App.py
 ```
 
 ## Tim Pengembang
-
 Proyek ini dikembangkan oleh Kelompok G sebagai bagian dari mata kuliah Machine Learning.
 
 | No. | Nama | NIM |
@@ -83,4 +71,3 @@ Proyek ini dikembangkan oleh Kelompok G sebagai bagian dari mata kuliah Machine 
 | 3 | Riyadh Firdaus | 24031030043 |
 | 4 | Hasna Dwi Khairunnisa | 24031030048 |
 | 5 | Azarine Dzakia Isra | 24031030050 |
-
