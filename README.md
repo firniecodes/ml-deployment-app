@@ -4,11 +4,11 @@ PatternLab merupakan aplikasi berbasis web yang dirancang untuk memudahkan pengg
 Melalui PatternLab, pengguna dapat mengunggah dataset, memilih metode analisis, mengatur parameter model, serta melihat hasil analisis secara interaktif.
 
 ## Fitur Utama
-- **Upload Data** — Mengunggah dataset dalam format CSV.
-- **Supervised Learning** — Melakukan analisis menggunakan algoritma pembelajaran terawasi.
-- **Unsupervised Learning** — Menemukan pola dan mengelompokkan data menggunakan algoritma pembelajaran tidak terawasi.
-- **Pengaturan Parameter** — Menyesuaikan parameter algoritma sesuai kebutuhan.
-- **Visualisasi Hasil** — Menampilkan hasil analisis dalam bentuk tabel, grafik, dan visualisasi lainnya.
+- **Upload Data** = Mengunggah dataset dalam format CSV.
+- **Supervised Learning** = Melakukan analisis menggunakan algoritma pembelajaran terawasi.
+- **Unsupervised Learning** = Menemukan pola dan mengelompokkan data menggunakan algoritma pembelajaran tidak terawasi.
+- **Pengaturan Parameter** = Menyesuaikan parameter algoritma sesuai kebutuhan.
+- **Visualisasi Hasil** = Menampilkan hasil analisis dalam bentuk tabel, grafik, dan visualisasi lainnya.
 
 ## Alur Penggunaan
 1. Buka aplikasi PatternLab.
