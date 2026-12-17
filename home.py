@@ -11,7 +11,7 @@ st.markdown("""
 
 /* BACKGROUND */
 .stApp {
-    background-color: #F7F1E8;
+    background-color: #F5F6F8;
 }
 
 /* MAIN CONTENT */
