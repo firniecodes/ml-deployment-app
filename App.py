@@ -1,7 +1,7 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="ML App Kelompok",
+    page_title="PatternLab",
     layout="wide"
 )
 
@@ -9,8 +9,50 @@ st.markdown("""
 <style>
 
 /* Background sidebar */
-[data-testid="stSidebar"] {
+[data-testid="stSidebarContent"] {
     background-color: #171717;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Menu ditaruh di bawah nama app */
+[data-testid="stSidebarNav"] {
+    order: 2;
+}
+
+/* Nama app ditaruh di atas menu */
+[data-testid="stSidebarUserContent"] {
+    order: auto;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+[data-testid="stSidebarUserContent"] {
+    order: 1;
+    padding-top: 0 !important;
+    padding-bottom: 14px !important;
+    margin-top: -2.8rem;
+}
+[data-testid="stSidebarNav"] {
+    order: 2;
+    padding-top: 0;
+}
+
+/* Nama app */
+.sidebar-brand {
+    display: flex;
+    flex-direction: column;
+    padding: 0 12px 4px 12px;
+}
+.sidebar-brand .brand-name {
+    color: #F59E0B;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+.sidebar-brand .brand-sub {
+    color: #9CA3AF;
+    font-size: 12px;
+    letter-spacing: 1px;
 }
 
 /* Teks menu sidebar */
@@ -90,6 +132,14 @@ button, input, textarea {
     font-size: 20px !important;
 }
 </style>
+""", unsafe_allow_html=True)
+
+# NAMA APP DI SIDEBAR
+st.sidebar.markdown("""
+<div class="sidebar-brand">
+    <span class="brand-name">PatternLab</span>
+    <span class="brand-sub">MACHINE LEARNING APP</span>
+</div>
 """, unsafe_allow_html=True)
 
 menu = st.navigation([

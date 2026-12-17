@@ -42,15 +42,20 @@ h2, h3 {
     margin-bottom: 12px;
 }
 
-.hero-title {
-    color: #FFFFFF;
-    font-size: 37px;
+.hero-title .hero-brand {
+    color: #F59E0B;
+    font-size: 54px;
     font-weight: 800;
-    line-height: 1.2;
-    margin-bottom: 15px;
+    line-height: 1.1;
 }
 
-.hero-title span {
+.hero-title .hero-tagline {
+    color: #FFFFFF;
+    font-size: 34px;
+    font-weight: 500;
+}
+
+.hero-title .hero-brand {
     color: #F59E0B;
 }
 
@@ -272,8 +277,8 @@ st.markdown("""
 <div class="hero-section">
 <div class="hero-label">MACHINE LEARNING WEB APPLICATION</div>
 <div class="hero-title">
-Explore Your Data<br>
-with <span>Machine Learning</span>
+<span class="hero-brand">PatternLab</span><br>
+<span class="hero-tagline">Explore Patterns in Your Data</span>
 </div>
 <div class="hero-description">
 Platform analisis data menggunakan metode
@@ -397,21 +402,30 @@ st.write("")
 
 st.markdown("""
 <div class="team-heading">Meet Our Team</div>
-</div>
 """, unsafe_allow_html=True)
 
+# Inisialisasi session state
 if "show_team" not in st.session_state:
-    st.session_state.show_team = False
+    st.session_state["show_team"] = False
+
+# Tombol Meet Our Team
+button_label = (
+    "HIDE OUR TEAM  ↑"
+    if st.session_state["show_team"]
+    else "MEET OUR TEAM  ↓"
+)
 
 if st.button(
-    "👥  HIDE OUR TEAM  ↑" if st.session_state.show_team
-    else "👥  MEET OUR TEAM  ↓",
+    button_label,
     key="team_button",
+    icon=":material/group:",
     use_container_width=True
 ):
-    st.session_state.show_team = not st.session_state.show_team
-    
-if st.session_state.show_team:
+    st.session_state["show_team"] = not st.session_state["show_team"]
+    st.rerun()
+
+# Tampilkan anggota jika tombol aktif
+if st.session_state["show_team"]:
 
     members = [
         ("01", "Rizki Desta Maharani", "24031030027"),
