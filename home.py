@@ -393,66 +393,6 @@ with col4:
         <div class="workflow-description">Evaluasi hasil analisis.</div>
         """, unsafe_allow_html=True)
 
-# ==========================================
-# MEET OUR TEAM
-# ==========================================
-
-st.write("")
-
-st.markdown("""
-<div class="team-heading">Meet Our Team</div>
-""", unsafe_allow_html=True)
-
-# Inisialisasi session state
-if "show_team" not in st.session_state:
-    st.session_state["show_team"] = False
-
-# Tombol Meet Our Team
-button_label = (
-    "HIDE OUR TEAM  ↑"
-    if st.session_state["show_team"]
-    else "MEET OUR TEAM  ↓"
-)
-
-if st.button(
-    button_label,
-    key="team_button",
-    icon=":material/group:",
-    use_container_width=True
-):
-    st.session_state["show_team"] = not st.session_state["show_team"]
-    st.rerun()
-
-# Tampilkan anggota jika tombol aktif
-if st.session_state["show_team"]:
-
-    members = [
-        ("01", "Rizki Desta Maharani", "24031030027"),
-        ("02", "Firnie Nazwa Salsabila", "24031030036"),
-        ("03", "Riyadh Firdaus", "24031030043"),
-        ("04", "Hasna Dwi Khairunnisa", "24031030048"),
-        ("05", "Azarine Dzakia Isra", "24031030050")
-    ]
-
-    st.write("")
-
-    for number, name, nim in members:
-
-        card = f"""
-        <div class="member-card">
-            <div class="member-number">{number}</div>
-            <div>
-                <div class="member-name">{name}</div>
-                <div class="member-nim">{nim}</div>
-            </div>
-        </div>
-        """
-
-        st.markdown(
-            textwrap.dedent(card),
-            unsafe_allow_html=True
-        )
-
 
 # ==========================================
 # FOOTER

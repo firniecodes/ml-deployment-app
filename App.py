@@ -104,6 +104,35 @@ st.markdown("""
     background-color: #171717;
 }
 
+/* TEAM DI BAGIAN BAWAH SIDEBAR */
+.st-key-sidebar_team {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    width: calc(21rem - 32px);
+    border-top: 1px solid #333333;
+    padding-top: 12px;
+}
+.team-side-title {
+    color: #F59E0B;
+    font-size: 13px !important;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin: 0 0 4px 0;
+}
+.team-side-class {
+    color: #D1D5DB;
+    font-size: 13px !important;
+    line-height: 1.4;
+    margin: 0 0 8px 0;
+}
+.team-side-member {
+    color: #9CA3AF;
+    font-size: 12px !important;
+    line-height: 1.6;
+    margin: 0;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -185,6 +214,10 @@ menu = st.navigation([
         title="Results",
         icon=":material/analytics:"
     ),
-])
+
+    st.Page("about.py", title="Tentang Kami",
+                icon=":material/group:"),
+    ],
+)
 
 menu.run()
