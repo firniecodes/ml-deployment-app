@@ -228,9 +228,11 @@ def render_clustering_result(res):
                         f'<small>{jumlah:,} data · {jumlah / len(names) * 100:.1f}%</small></div><div>{chip}</div></div>',
                         unsafe_allow_html=True)
         st.caption("▲ di atas, ▼ di bawah rata-rata seluruh data (SD = simpangan baku).")
-        fig = px.imshow(z, text_auto=".2f", aspect="auto", zmin=-2, zmax=2,
-                        color_continuous_scale=[GELAP, "#FFFFFF", ORANYE], title="Peta karakter cluster")
-        st.plotly_chart(gaya_grafik(fig), width="stretch", theme=None)
+        fig = px.imshow(z, text_auto=".2f", aspect="auto", zmin=-1.5, zmax=1.5,
+                        color_continuous_scale=["#1E1E1F", "#6E6E73", "#FFF4DF", "#FF9F0A", "#C2410C"],
+                        title="Peta karakter cluster")
+        fig.update_traces(xgap=4, ygap=4, textfont=dict(size=15))
+        st.plotly_chart(gaya_grafik(fig).update_layout(height=420), width="stretch", theme=None)
         st.caption("Rata-rata nilai tiap fitur per cluster (skala asli).")
         st.dataframe(res["profile"], width="stretch")
 
