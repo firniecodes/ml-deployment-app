@@ -1,86 +1,451 @@
 
 import streamlit as st
+import textwrap
 
-# HERO SECTION
+# ==========================================
+# GLOBAL HOME STYLE
+# ==========================================
+
 st.markdown("""
-<div style="
-    background: linear-gradient(120deg, #183B56, #2878A5);
-    padding: 40px;
-    border-radius: 15px;
-    color: white;
-    margin-bottom: 30px;
-">
-    <p style="font-size: 14px; letter-spacing: 2px;">
-        MACHINE LEARNING WEB APPLICATION
-    </p>
-    <h1 style="color: white; font-size: 38px;">
-        Explore Your Data with Machine Learning
-    </h1>
-    <p style="font-size: 18px; color: #E0EAF2;">
-        Platform analisis data menggunakan metode
-        Supervised Learning dan Unsupervised Learning.
-    </p>
+<style>
+
+/* BACKGROUND */
+.stApp {
+    background-color: #F5F6F8;
+}
+
+/* MAIN CONTENT */
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+/* SECTION HEADINGS */
+h2, h3 {
+    color: #252525;
+}
+
+/* HERO */
+.hero-section {
+    background: linear-gradient(120deg, #171717, #292929);
+    padding: 42px;
+    border-radius: 16px;
+    margin-bottom: 32px;
+    border: 1px solid #383838;
+}
+
+.hero-label {
+    color: #F59E0B;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.hero-title {
+    color: #FFFFFF;
+    font-size: 37px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 15px;
+}
+
+.hero-title span {
+    color: #F59E0B;
+}
+
+.hero-description {
+    color: #D1D5DB;
+    font-size: 17px;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+/* FEATURE CARDS */
+.feature-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 22px;
+    min-height: 145px;
+    transition: 0.2s ease;
+}
+
+.feature-card:hover {
+    border-color: #F59E0B;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+    transform: translateY(-2px);
+}
+
+.feature-icon {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    overflow: visible;
+}
+
+.feature-icon svg {
+    width: 30px;
+    height: 30px;
+    display: block;
+    overflow: visible;
+    flex-shrink: 0;
+}
+
+.feature-title {
+    color: #252525;
+    font-size: 18px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.feature-description {
+    color: #737373;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* WORKFLOW */
+.workflow-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    padding: 20px;
+    min-height: 155px;
+}
+
+.workflow-number {
+    color: #F59E0B;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.workflow-title {
+    color: #252525;
+    font-size: 16px;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.workflow-description {
+    color: #858585;
+    font-size: 13px;
+    min-height: 40px;
+}
+
+/* TEAM */
+.team-heading {
+    color: #252525;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.team-description {
+    color: #858585;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.member-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 13px;
+    padding: 17px 20px;
+    margin-bottom: 11px;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    transition: 0.2s ease;
+}
+
+.member-card:hover {
+    border-color: #F59E0B;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+}
+
+.member-number {
+    background: #292929;
+    color: #F59E0B;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.member-name {
+    color: #252525;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.member-nim {
+    color: #858585;
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+/* TEAM BUTTON */
+div[data-testid="stButton"] > button {
+    background: #202020;
+    color: #F59E0B;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    min-height: 52px;
+    font-weight: 700;
+    font-size: 15px;
+    transition: 0.2s ease;
+}
+
+div[data-testid="stButton"] > button:hover {
+    background: #F59E0B;
+    color: #171717;
+    border: 1px solid #F59E0B;
+    transform: translateY(-2px);
+}
+
+/* PAGE LINKS */
+a[data-testid="stPageLink-NavLink"] {
+    background: #FFFFFF;
+    color: #292929;
+    border: 1px solid #E5E7EB;
+    border-radius: 9px;
+    transition: 0.2s ease;
+}
+
+a[data-testid="stPageLink-NavLink"]:hover {
+    border-color: #F59E0B;
+    color: #B7791F;
+    background: #FFFBEB;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# ==========================================
+# HERO SECTION
+# ==========================================
+
+st.markdown("""
+<div class="hero-section">
+<div class="hero-label">MACHINE LEARNING WEB APPLICATION</div>
+<div class="hero-title">
+Explore Your Data<br>
+with <span>Machine Learning</span>
+</div>
+<div class="hero-description">
+Platform analisis data menggunakan metode
+Supervised Learning dan Unsupervised Learning.
+</div>
 </div>
 """, unsafe_allow_html=True)
 
+
+# ==========================================
 # FITUR APLIKASI
+# ==========================================
+
 st.subheader("Apa yang Bisa Dilakukan?")
 
 col1, col2 = st.columns(2)
 
 with col1:
-    with st.container(border=True):
-        st.subheader("🧠 Supervised Learning")
-        st.write(
-            "Melakukan klasifikasi atau prediksi "
-            "berdasarkan data yang memiliki label."
-        )
+    st.markdown("""
+    <div class="feature-card">
+        <div class="feature-icon">
+            <svg width="28" height="28" viewBox="0 0 32 32"
+                 fill="none" stroke="#F59E0B"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                    <path d="M16 6 C13 3 8 5 8 9 C4 9 3 14 6 16 C3 20 6 24 10 23 C12 27 15 26 16 24"/>
+                    <path d="M16 6 C19 3 24 5 24 9 C28 9 29 14 26 16 C29 20 26 24 22 23 C20 27 17 26 16 24"/>
+                    <path d="M16 6 V24"/>
+                    <path d="M8 11 C12 11 12 14 11 16"/>
+                    <path d="M24 11 C20 11 20 14 21 16"/>
+                    <path d="M7 19 C10 18 12 20 12 22"/>
+                    <path d="M25 19 C22 18 20 20 20 22"/>
+            </svg>
+        </div>
+        <div class="feature-title">Supervised Learning</div>
+        <div class="feature-description">
+            Klasifikasi dan prediksi.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
 with col2:
-    with st.container(border=True):
-        st.subheader("🔍 Unsupervised Learning")
-        st.write(
-            "Menemukan pola dan mengelompokkan data "
-            "tanpa menggunakan label."
-        )
+    st.markdown("""
+    <div class="feature-card">
+        <div class="feature-icon">
+            <svg width="25" height="25" viewBox="0 0 24 24"
+                 fill="none" stroke="#F59E0B"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M9 3H5a2 2 0 0 0-2 2v4"/>
+                <path d="M15 3h4a2 2 0 0 1 2 2v4"/>
+                <path d="M3 15v4a2 2 0 0 0 2 2h4"/>
+                <path d="M21 15v4a2 2 0 0 1-2 2h-4"/>
+                <circle cx="10.5" cy="10.5" r="3.5"/>
+                <path d="m13 13 3 3"/>
+            </svg>
+        </div>
+        <div class="feature-title">Unsupervised Learning</div>
+        <div class="feature-description">
+            Menemukan pola data.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
+
+# ==========================================
 # ALUR PENGGUNAAN
+# ==========================================
+
+st.write("")
 st.subheader("Alur Penggunaan Aplikasi")
 
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    st.markdown("### 01")
-    st.write("**Upload Data**")
-    st.caption("Unggah dataset CSV.")
+    st.markdown("""
+    <div class="workflow-card">
+        <div class="workflow-number">01</div>
+        <div class="workflow-title">Upload Data</div>
+        <div class="workflow-description">
+            Unggah dataset CSV.
+        
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.page_link(
+        "pages/1_Upload_Data.py",
+        label="Upload CSV",
+        use_container_width=True
+    )
 
 with col2:
-    st.markdown("### 02")
-    st.write("**Pilih Metode**")
-    st.caption("Tentukan algoritma.")
+    st.markdown("""
+    <div class="workflow-card">
+        <div class="workflow-number">02</div>
+        <div class="workflow-title">Pilih Metode</div>
+        <div class="workflow-description">
+            Tentukan algoritma.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.page_link(
+        "pages/2_Supervised.py",
+        label="Supervised Learning",
+        use_container_width=True
+    )
+
+    st.page_link(
+        "pages/3_Unsupervised.py",
+        label="Unsupervised Learning",
+        use_container_width=True
+    )
 
 with col3:
-    st.markdown("### 03")
-    st.write("**Analisis Data**")
-    st.caption("Jalankan model.")
+    st.markdown("""
+    <div class="workflow-card">
+        <div class="workflow-number">03</div>
+        <div class="workflow-title">Analisis Data</div>
+        <div class="workflow-description">
+            Jalankan model.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
 
 with col4:
-    st.markdown("### 04")
-    st.write("**Lihat Results**")
-    st.caption("Evaluasi hasil analisis.")
+    st.markdown("""
+    <div class="workflow-card">
+        <div class="workflow-number">04</div>
+        <div class="workflow-title">Lihat Results</div>
+        <div class="workflow-description">
+            Evaluasi hasil analisis.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
-# ANGGOTA KELOMPOK
-with st.expander("Lihat Anggota Kelompok"):
-    st.write("""
-    1. Firnie Nazwa Salsabila (24031030036)
-    2. Rizki Desta Maharani (24031030027)
-    3. Riyadh Firdaus (24031030043)
-    4. Hasna Dwi Khairunnisas (24031030048)
-    5. Azarine Dzakia Isra (24031030050)
-    """)
 
-st.divider()
 
-st.caption(
-    "Machine Learning Application | Statistics Group Project"
-)
+# ==========================================
+# MEET OUR TEAM
+# ==========================================
+
+st.write("")
+
+st.markdown("""
+<div class="team-heading">Meet Our Team</div>
+</div>
+""", unsafe_allow_html=True)
+
+if "show_team" not in st.session_state:
+    st.session_state.show_team = False
+
+if st.button(
+    "👥  HIDE OUR TEAM  ↑" if st.session_state.show_team
+    else "👥  MEET OUR TEAM  ↓",
+    key="team_button",
+    use_container_width=True
+):
+    st.session_state.show_team = not st.session_state.show_team
+    
+if st.session_state.show_team:
+
+    members = [
+        ("01", "Rizki Desta Maharani", "24031030027"),
+        ("02", "Firnie Nazwa Salsabila", "24031030036"),
+        ("03", "Riyadh Firdaus", "24031030043"),
+        ("04", "Hasna Dwi Khairunnisas", "24031030048"),
+        ("05", "Azarine Dzakia Isra", "24031030050")
+    ]
+
+    st.write("")
+
+    for number, name, nim in members:
+
+        card = f"""
+        <div class="member-card">
+            <div class="member-number">{number}</div>
+            <div>
+                <div class="member-name">{name}</div>
+                <div class="member-nim">{nim}</div>
+            </div>
+        </div>
+        """
+
+        st.markdown(
+            textwrap.dedent(card),
+            unsafe_allow_html=True
+        )
+
+
+# ==========================================
+# FOOTER
+# ==========================================
+
+st.write("")
+
+st.markdown("""
+<div style="
+    border-top: 1px solid #E5E7EB;
+    padding-top: 16px;
+    color: #929292;
+    font-size: 12px;
+    text-align: center;
+">
+    Machine Learning Application | Statistics Group Project
+</div>
+""", unsafe_allow_html=True)
