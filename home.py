@@ -408,7 +408,7 @@ if st.session_state.show_team:
         ("01", "Rizki Desta Maharani", "24031030027"),
         ("02", "Firnie Nazwa Salsabila", "24031030036"),
         ("03", "Riyadh Firdaus", "24031030043"),
-        ("04", "Hasna Dwi Khairunnisas", "24031030048"),
+        ("04", "Hasna Dwi Khairunnisa", "24031030048"),
         ("05", "Azarine Dzakia Isra", "24031030050")
     ]
 

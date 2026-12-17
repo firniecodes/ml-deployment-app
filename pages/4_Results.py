@@ -40,9 +40,10 @@ def tampil_supervised(hasil):
     tampil_metrik(hitung_metrik(task, y_test, y_pred))
 
     st.markdown("#### Visualisasi")
-    for judul, fig in buat_grafik(task, y_test, y_pred):
-        st.markdown(f"**{judul}**")
-        st.pyplot(fig)
+    for kolom, (judul, fig) in zip(st.columns(3), buat_grafik(task, y_test, y_pred)):
+        with kolom:
+            st.markdown(f"**{judul}**")
+            st.pyplot(fig)
         plt.close(fig)
 
     st.markdown("#### Hasil Prediksi")
@@ -83,7 +84,7 @@ def tampil_clustering(hasil):
         st.info("Metrik butuh fitur numerik dan minimal 2 cluster yang valid.")
 
     st.markdown("#### Visualisasi")
-    kiri, kanan = st.columns(2)
+    kiri, kanan, _ = st.columns(3)
     if X.shape[1] >= 2 and len(X) >= 2:
         pca = PCA(n_components=2)
         titik = pca.fit_transform(X_scaled)
@@ -135,8 +136,3 @@ with tab2:
             tampil_clustering(hasil)
         except Exception as e:
             st.error(f"Gagal menampilkan hasil clustering: {e!r}")
-            
-
-
-
-
