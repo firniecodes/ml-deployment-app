@@ -24,7 +24,11 @@ ALGORITHMS = {
 }
 
 # Pilihan proporsi data: label -> proporsi testing
-SPLIT_OPTIONS = {"80% Training : 20% Testing": 0.2, "70% Training : 30% Testing": 0.3, "60% Training : 40% Testing": 0.4}
+SPLIT_OPTIONS = {
+    "80% Training : 20% Testing": 0.2,
+    "70% Training : 30% Testing": 0.3,
+    "60% Training : 40% Testing": 0.4,
+}
 
 
 # ================================================================ preprocessing
